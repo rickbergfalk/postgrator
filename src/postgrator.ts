@@ -43,7 +43,11 @@ class Postgrator extends EventEmitter {
    */
   async getMigrations(): Promise<PostgratorTypes.Migration[]> {
     const { migrationPattern, newline } = this.config;
-    const migrationFiles = await glob(migrationPattern);
+    const migrationFiles = await glob(migrationPattern, {
+      // Accept Windows path.join() output but keep escapes in slash-based globs.
+      windowsPathsNoEscape:
+        path.sep === "\\" && !migrationPattern.includes("/"),
+    });
     const migrations = (
       await Promise.all(
         migrationFiles
